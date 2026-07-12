@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>e-INAS Beneficiary Matcher (v6.3) — Setup Guide</title>
+<style>
+  :root {
+    --blue: #2563eb;
+    --green: #059669;
+    --red: #dc2626;
+    --cyan: #0891b2;
+    --ink: #1a1a1a;
+    --bg: #f7f8fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    margin: 0;
+    padding: 0 0 60px 0;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 26px; margin-bottom: 4px; }
+  .version-tag {
+    display: inline-block;
+    background: #eef0f3;
+    color: #555;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 5px;
+    vertical-align: middle;
+    margin-left: 8px;
+  }
+  .subtitle { color: #555; margin-top: 0; margin-bottom: 28px; }
+  h2 {
+    font-size: 18px;
+    margin-top: 36px;
+    padding-top: 4px;
+    border-top: 1px solid #e2e2e2;
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px; height: 26px;
+    background: var(--blue);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: bold;
+    margin-right: 8px;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid #e2e2e2;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 14px 0;
+  }
+  .bookmarklet-btn {
+    display: inline-block;
+    background: var(--blue);
+    color: #fff !important;
+    padding: 12px 22px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: grab;
+    box-shadow: 0 2px 6px rgba(37,99,235,.35);
+  }
+  .bookmarklet-row {
+    text-align: center;
+    padding: 10px 0 6px 0;
+  }
+  .hint {
+    font-size: 13px;
+    color: #666;
+    text-align: center;
+    margin-top: 6px;
+  }
+  code, .mono { font-family: "SFMono-Regular", Consolas, Menlo, monospace; font-size: 13px; }
+  .inline-code {
+    background: #eef0f3;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 14px 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 12.5px;
+    max-height: 420px;
+  }
+  .warn {
+    background: #fff7ed;
+    border: 1px solid #fdba74;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+  .ok {
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+  .new {
+    background: #f5f3ff;
+    border: 1px solid #c4b5fd;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+  ul { padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  details summary {
+    cursor: pointer;
+    font-weight: bold;
+    color: var(--blue);
+    margin: 10px 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>e-INAS Beneficiary Matcher<span class="version-tag">v6.3</span></h1>
+  <p class="subtitle">Tick beneficiaries in e-INAS automatically, matched against your Excel list. Panel text is in Portuguese.</p>
+
+  <div class="new">
+    <strong>Changed in v6.3:</strong> the pasted list is now <strong>ID only</strong> &mdash; a single column, not two. Names were never actually used for matching (matching has always been by ID), so this just removes the unused second column from what you copy and paste. The tool still shows each beneficiary's real name in the log, read live from the e-INAS page itself.
+  </div>
+
+  <div class="ok">
+    <strong>Backward compatible:</strong> if you accidentally paste two columns out of habit, it still works &mdash; it just reads the ID from each line and ignores anything after it.
+  </div>
+
+  <h2><span class="step-num">1</span>Install the bookmarklet (no admin rights needed)</h2>
+  <div class="card">
+    <p>This is just a bookmark that runs a small script when clicked &mdash; nothing is installed on the computer.</p>
+    <ol>
+      <li>Make sure your bookmarks bar is visible in Firefox: press <span class="inline-code">Ctrl+Shift+B</span> if you don't see it.</li>
+      <li>Drag the blue button below up onto your bookmarks bar and let go.</li>
+    </ol>
+    <div class="bookmarklet-row">
+      <a class="bookmarklet-btn" href="javascript:%21function%28%29%7B%22use%20strict%22%3Bvar%20e%3Ddocument.getElementById%28%22cw-panel%22%29%3Bif%28e%29e.style.display%3D%22block%22%3Belse%7Bvar%20t%3D%22einas_cw_list%22%2Cn%3D%22einas_cw_matched%22%2Cr%3D%22einas_cw_matched_out%22%2Co%3D%7B%7D%2Ci%3D%7B%7D%2Ca%3D%7B%7D%2Cc%3D%211%3B%21function%28%29%7Btry%7Bvar%20e%3DsessionStorage.getItem%28t%29%3Be%26%26%28o%3DJSON.parse%28e%29%29%7Dcatch%28e%29%7B%7Dtry%7Bvar%20c%3DsessionStorage.getItem%28n%29%3Bc%26%26%28i%3DJSON.parse%28c%29%29%7Dcatch%28e%29%7B%7Dtry%7Bvar%20l%3DsessionStorage.getItem%28r%29%3Bl%26%26%28a%3DJSON.parse%28l%29%29%7Dcatch%28e%29%7B%7D%7D%28%29%3Bvar%20l%3Ddocument.createElement%28%22div%22%29%3Bl.id%3D%22cw-panel%22%2Cl.style.cssText%3D%5B%22position%3Afixed%22%2C%22top%3A12px%22%2C%22right%3A12px%22%2C%22width%3A340px%22%2C%22max-height%3A90vh%22%2C%22overflow%3Aauto%22%2C%22background%3A%23ffffff%22%2C%22border%3A2px%20solid%20%232563eb%22%2C%22border-radius%3A8px%22%2C%22box-shadow%3A0%204px%2018px%20rgba%280%2C0%2C0%2C.25%29%22%2C%22z-index%3A999999%22%2C%22font-family%3AArial%2Csans-serif%22%2C%22font-size%3A13px%22%2C%22color%3A%23111%22%2C%22padding%3A10px%22%5D.join%28%22%3B%22%29%2Cl.innerHTML%3D%27%3Cdiv%20style%3D%22display%3Aflex%3Bjustify-content%3Aspace-between%3Balign-items%3Acenter%3Bmargin-bottom%3A6px%3B%22%3E%3Cstrong%20style%3D%22font-size%3A14px%3B%22%3EVerificador%20de%20Benefici%C3%A1rios%20%3Cspan%20style%3D%22font-weight%3Anormal%3Bcolor%3A%23888%3Bfont-size%3A11px%3B%22%3Ev6.3%3C/span%3E%3C/strong%3E%3Cbutton%20id%3D%22cw-close%22%20style%3D%22border%3Anone%3Bbackground%3A%23eee%3Bborder-radius%3A4px%3Bcursor%3Apointer%3Bpadding%3A2px%208px%3B%22%3E%C3%97%3C/button%3E%3C/div%3E%3Cdiv%20id%3D%22cw-loadbox%22%3E%3Cdiv%20style%3D%22margin-bottom%3A4px%3B%22%3EColoque%20a%20lista%20de%20IDs%20copiada%20do%20Excel%20%28uma%20coluna%2C%20Ctrl%2BC%20e%20depois%20Ctrl%2BV%20aqui%29%3A%3C/div%3E%3Ctextarea%20id%3D%22cw-textarea%22%20rows%3D%226%22%20style%3D%22width%3A100%25%3Bbox-sizing%3Aborder-box%3Bfont-family%3Amonospace%3Bfont-size%3A12px%3B%22%3E%3C/textarea%3E%3Cbutton%20id%3D%22cw-load%22%20style%3D%22margin-top%3A6px%3Bpadding%3A5px%2010px%3Bbackground%3A%232563eb%3Bcolor%3A%23fff%3Bborder%3Anone%3Bborder-radius%3A4px%3Bcursor%3Apointer%3B%22%3ECarrega%20C%C3%B3digos%20AF%3C/button%3E%3Cbutton%20id%3D%22cw-clear%22%20style%3D%22margin-top%3A6px%3Bmargin-left%3A6px%3Bpadding%3A5px%2010px%3Bbackground%3A%23dc2626%3Bcolor%3A%23fff%3Bborder%3Anone%3Bborder-radius%3A4px%3Bcursor%3Apointer%3B%22%3ELimpar%20C%C3%B3digo%20AF%3C/button%3E%3C/div%3E%3Cdiv%20id%3D%22cw-status%22%20style%3D%22margin-top%3A8px%3Bfont-weight%3Abold%3B%22%3E%3C/div%3E%3Clabel%20style%3D%22display%3Ablock%3Bmargin-top%3A6px%3B%22%3E%3Cinput%20type%3D%22checkbox%22%20id%3D%22cw-inverso%22%20/%3E%20Modo%20Inverso%20%28seleciona%20quem%20N%C3%83O%20est%C3%A1%20na%20lista%29%3C/label%3E%3Cdiv%20style%3D%22margin-top%3A6px%3B%22%3E%3Cbutton%20id%3D%22cw-auto%22%20style%3D%22padding%3A5px%2010px%3Bbackground%3A%230891b2%3Bcolor%3A%23fff%3Bborder%3Anone%3Bborder-radius%3A4px%3Bcursor%3Apointer%3Bwidth%3A100%25%3B%22%3E%E2%96%B6%20Iniciar%20Autom%C3%A1tico%3C/button%3E%3C/div%3E%3Cdiv%20id%3D%22cw-log%22%20style%3D%22margin-top%3A8px%3Bmax-height%3A180px%3Boverflow%3Aauto%3Bborder-top%3A1px%20solid%20%23ddd%3Bpadding-top%3A6px%3B%22%3E%3C/div%3E%27%2Cdocument.body.appendChild%28l%29%3Bvar%20s%3Dl.querySelector%28%22%23cw-status%22%29%2Cu%3Dl.querySelector%28%22%23cw-log%22%29%2Cd%3Dl.querySelector%28%22%23cw-inverso%22%29%2Cf%3Dl.querySelector%28%22%23cw-textarea%22%29%2Cp%3Dl.querySelector%28%22%23cw-auto%22%29%3Bif%28l.querySelector%28%22%23cw-close%22%29.onclick%3Dfunction%28%29%7Bl.style.display%3D%22none%22%7D%2Cl.querySelector%28%22%23cw-load%22%29.onclick%3Dfunction%28%29%7Bvar%20e%3Df.value%3Bif%28e.trim%28%29%29%7Bvar%20t%3De.split%28/%5Cr%3F%5Cn/%29%2Cn%3D0%3Bt.forEach%28function%28e%29%7Bvar%20t%3De.trim%28%29%3Bif%28t%29%7Bvar%20r%3Db%28t.split%28/%5B%5Ct%5Cs%5D%2B/%29%5B0%5D%29%3Br%26%26%28o%5Br%5D%3D%210%2Cn%2B%2B%29%7D%7D%29%2Ch%28%29%2Cz%28%29%2CI%28%22Carregados%20%22%2Bn%2B%22%20IDs%20da%20lista%20colada.%22%29%2Cf.value%3D%22%22%7D%7D%2Cl.querySelector%28%22%23cw-clear%22%29.onclick%3Dfunction%28%29%7Bo%3D%7B%7D%2Ci%3D%7B%7D%2Ca%3D%7B%7D%2Ch%28%29%2Cw%28%29%2CS%28%29%2Cz%28%29%2Cu.innerHTML%3D%22%22%2CI%28%22Lista%20e%20progresso%20apagados.%22%29%7D%2Cd.onchange%3Dfunction%28%29%7Bc%3Dd.checked%2Cz%28%29%2CI%28c%3F%22Modo%20Inverso%20ativado%3A%20ao%20iniciar%20o%20autom%C3%A1tico%2C%20vai%20selecionar%20quem%20N%C3%83O%20est%C3%A1%20na%20lista%20carregada.%22%3A%22Modo%20Inverso%20desativado%3A%20ao%20iniciar%20o%20autom%C3%A1tico%2C%20vai%20selecionar%20quem%20EST%C3%81%20na%20lista%20carregada.%22%2C%22%23888%22%29%7D%2Cc%3Dd.checked%2Cz%28%29%2Ck%28%29%3E0%29%7Bvar%20g%3Dc%3FC%28%29%3Aq%28%29%3BI%28%22Lista%20restaurada%20%28%22%2Bk%28%29%2B%22%20IDs%29%20e%20%22%2Bg%2B%22%20j%C3%A1%20selecionados.%22%29%7Dvar%20m%3D%211%2Cv%3D%5B%5D%2Cx%3D%211%2Cy%3D%211%3Bp.onclick%3Dfunction%28%29%7Bx%3Fy%3D%210%3Aasync%20function%28%29%7Bif%28k%28%29%29%7Bx%3D%210%2Cy%3D%211%2CB%28%210%29%2CI%28%22Modo%20autom%C3%A1tico%20iniciado%22%2B%28c%3F%22%20%28Modo%20Inverso%29.%22%3A%22.%22%29%2C%22%230891b2%22%29%3Bfor%28var%20e%3D1%3B%21y%26%26e%3C%3D500%26%26%28O%28%29%2Cawait%20E%28150%29%2C%21y%29%3B%29%7Bif%28J%28%29%29%7BI%28%22Todos%20os%20benefici%C3%A1rios%20da%20lista%20foram%20encontrados%20%E2%80%94%20parado%20automaticamente.%22%2C%22%23059669%22%29%3Bbreak%7Dvar%20t%3DM%28%22.z-paging-next%22%29%3Bif%28%21t%29%7BI%28%22Bot%C3%A3o%20de%20p%C3%A1gina%20seguinte%20n%C3%A3o%20encontrado%20%E2%80%94%20parado.%22%2C%22%23dc2626%22%29%3Bbreak%7Dvar%20n%3DL%28%29%2Cr%3DP%28%29%3Bif%28n%26%26r%26%26r%3E%3Dn%29%7BI%28%22%C3%9Altima%20p%C3%A1gina%20atingida%20%28p%C3%A1gina%20%22%2Br%2B%22%20de%20%22%2Bn%2B%22%29.%22%2C%22%230891b2%22%29%3Bbreak%7Dvar%20o%3Dj%28%29%3Bt.click%28%29%3Bvar%20i%3Dawait%20D%28o%2CT%28%29%29%3Bif%28y%29break%3Bif%28%21i.changed%29%7BI%28%22Fim%20da%20lista%20atingido%20%28%C3%BAltima%20p%C3%A1gina%29.%22%2C%22%230891b2%22%29%3Bbreak%7D_%28i.elapsed%29%2Ce%2B%2B%3Bvar%20a%3DM%28%22.z-paging-inp%22%29%2Cl%3DL%28%29%3BI%28%22P%C3%A1gina%20seguinte%20carregada%22%2B%28a%3F%22%20%28p%C3%A1gina%20%22%2Ba.value%2B%28l%3F%22%20de%20%22%2Bl%3A%22%22%29%2B%22%29%22%3A%22%22%29%2B%22.%22%2C%22%23888%22%29%2Cawait%20E%28250%29%7De%3E500%26%26I%28%22Limite%20de%20seguran%C3%A7a%20de%20p%C3%A1ginas%20atingido%20%28500%29%20%E2%80%94%20parado.%22%2C%22%23dc2626%22%29%2Cy%26%26x%26%26I%28%22Modo%20autom%C3%A1tico%20parado%20pelo%20utilizador.%22%2C%22%23888%22%29%2CO%28%29%2Cx%3D%211%2CB%28%211%29%2Cz%28%29%7Delse%20I%28%22Carregue%20uma%20lista%20antes%20de%20iniciar%20o%20modo%20autom%C3%A1tico.%22%2C%22%23dc2626%22%29%7D%28%29%7D%7Dfunction%20b%28e%29%7Breturn%28e%7C%7C%22%22%29.toString%28%29.trim%28%29.toUpperCase%28%29.replace%28/%5Cs%2B/g%2C%22%22%29%7Dfunction%20h%28%29%7Btry%7BsessionStorage.setItem%28t%2CJSON.stringify%28o%29%29%7Dcatch%28e%29%7B%7D%7Dfunction%20w%28%29%7Btry%7BsessionStorage.setItem%28n%2CJSON.stringify%28i%29%29%7Dcatch%28e%29%7B%7D%7Dfunction%20S%28%29%7Btry%7BsessionStorage.setItem%28r%2CJSON.stringify%28a%29%29%7Dcatch%28e%29%7B%7D%7Dfunction%20k%28%29%7Breturn%20Object.keys%28o%29.length%7Dfunction%20q%28%29%7Breturn%20Object.keys%28i%29.length%7Dfunction%20C%28%29%7Breturn%20Object.keys%28a%29.length%7Dfunction%20z%28%29%7Bvar%20e%3Dk%28%29%3Bif%28e%29if%28c%29%7Bvar%20t%3DC%28%29%3Bs.textContent%3Dt%3Ft%2B%22%20benefici%C3%A1rios%20selecionados%20at%C3%A9%20agora%20%28Modo%20Inverso%29%22%3A%22Nenhum%20benefici%C3%A1rio%20selecionado%20ainda%20%28Modo%20Inverso%29.%22%7Delse%7Bvar%20n%3Dq%28%29%3Bs.textContent%3Dn%2B%22%20de%20%22%2Be%2B%22%20benefici%C3%A1rios%20encontrados%20at%C3%A9%20agora%22%7Delse%20s.textContent%3D%22Nenhuma%20lista%20carregada.%22%7Dfunction%20I%28e%2Ct%29%7Bvar%20n%3Ddocument.createElement%28%22div%22%29%3Bn.textContent%3De%2Ct%26%26%28n.style.color%3Dt%29%2Cu.insertBefore%28n%2Cu.firstChild%29%7Dfunction%20N%28%29%7Bvar%20e%2Ct%3D%28e%3Ddocument.querySelector%28%22.z-listitem-img-checkbox%22%29%29%3Fe.closest%28%22tbody%22%29%3Anull%3Breturn%20t%3Ft.querySelectorAll%28%22tr.z-listitem%22%29%3Adocument.querySelectorAll%28%22tr.z-listitem%22%29%7Dfunction%20A%28e%29%7Bvar%20t%3De.querySelectorAll%28%22td%22%29%3Bif%28%21t.length%29return%20null%3Bvar%20n%3Dt%5B0%5D.querySelectorAll%28%22.z-label%22%29%3Breturn%20n.length%3Fn%5Bn.length-1%5D.textContent%3Anull%7Dfunction%20O%28%29%7Bif%28%21m%29%7Bm%3D%210%3Btry%7Bvar%20e%3DN%28%29%2Ct%3D0%3Be.forEach%28function%28e%29%7Bvar%20n%3DA%28e%29%2Cr%3Dfunction%28e%29%7Bvar%20t%3De.querySelectorAll%28%22td%22%29%3Bif%28t.length%3C3%29return%20null%3Bvar%20n%3Dt%5B2%5D.querySelector%28%22.z-label%22%29%3Breturn%20n%3Fn.textContent%3Anull%7D%28e%29%3Bif%28n%29%7Bvar%20l%3Db%28n%29%2Cs%3Do.hasOwnProperty%28l%29%3Bif%28c%3F%21s%3As%29%7Bvar%20u%3Dc%3Fa%3Ai%3Be.style.outline%3D%223px%20solid%20%23059669%22%2Cfunction%28e%29%7Breturn-1%21%3D%3De.className.indexOf%28%22z-listitem-seld%22%29%7D%28e%29%7C%7Cu%5Bl%5D%7C%7Cfunction%28e%29%7Bvar%20t%3Dfunction%28e%29%7Breturn%20e.querySelector%28%22.z-listitem-img-checkbox%22%29%7D%28e%29%3B%21%21t%26%26t.click%28%29%7D%28e%29%2Cu%5Bl%5D%7C%7C%28I%28%22Selecionado%3A%20%22%2B%28r%7C%7Cl%29%2B%22%20%28%22%2Bn%2B%22%29%22%2C%22%23059669%22%29%2Ct%2B%2B%29%2Cu%5Bl%5D%3D%210%7Delse%20e.style.outline%3D%22%22%7D%7D%29%2Ct%3E0%26%26%28c%3FS%28%29%3Aw%28%29%29%2Cz%28%29%7Dfinally%7Bm%3D%211%7D%7D%7Dfunction%20E%28e%29%7Breturn%20new%20Promise%28function%28t%29%7BsetTimeout%28t%2Ce%29%7D%29%7Dfunction%20M%28e%29%7Bfor%28var%20t%3Ddocument.querySelector%28%22.z-listitem-img-checkbox%22%29%2Cn%3Dt%3Ft.parentElement%3Anull%2Cr%3D0%3Br%3C12%26%26n%3Br%2B%2B%29%7Bvar%20o%3Dn.querySelector%28e%29%3Bif%28o%29return%20o%3Bn%3Dn.parentElement%7Dreturn%20document.querySelector%28e%29%7Dfunction%20j%28%29%7Bvar%20e%3DN%28%29%2Ct%3D%5B%5D%3Breturn%20e.forEach%28function%28e%29%7Bt.push%28A%28e%29%7C%7C%22%22%29%7D%29%2Ce.length%2B%22%7C%22%2Bt.join%28%22%2C%22%29%7Dfunction%20D%28e%2Ct%29%7Breturn%20new%20Promise%28function%28n%29%7Bvar%20r%3DDate.now%28%29%2Co%3D%211%3B%21function%20i%28%29%7Bif%28y%29n%28%7Bchanged%3A%211%2Celapsed%3ADate.now%28%29-r%7D%29%3Belse%20if%28j%28%29%3D%3D%3De%29%7Bvar%20a%3DDate.now%28%29-r%3B%21o%26%26a%3E8e3%26%26%28o%3D%210%2CI%28%22A%20aguardar%20que%20a%20p%C3%A1gina%20seguinte%20carregue%20%28est%C3%A1%20a%20demorar%20mais%20que%20o%20normal%29...%22%2C%22%23888%22%29%29%2Ca%3Et%3Fn%28%7Bchanged%3A%211%2Celapsed%3Aa%7D%29%3AsetTimeout%28i%2C200%29%7Delse%20n%28%7Bchanged%3A%210%2Celapsed%3ADate.now%28%29-r%7D%29%7D%28%29%7D%29%7Dfunction%20T%28%29%7Bif%28%21v.length%29return%202e4%3Bvar%20e%3Dv.slice%28%29.sort%28function%28e%2Ct%29%7Breturn%20e-t%7D%29%2Ct%3D4%2Ae%5BMath.floor%28e.length/2%29%5D%3Breturn%20t%3C15e3%26%26%28t%3D15e3%29%2Ct%3E45e3%26%26%28t%3D45e3%29%2Ct%7Dfunction%20_%28e%29%7Bv.push%28e%29%2Cv.length%3E10%26%26v.shift%28%29%7Dfunction%20J%28%29%7Bif%28c%29return%211%3Bif%28%21k%28%29%29return%211%3Bfor%28var%20e%3DObject.keys%28o%29%2Ct%3D0%3Bt%3Ce.length%3Bt%2B%2B%29if%28%21i%5Be%5Bt%5D%5D%29return%211%3Breturn%210%7Dfunction%20L%28%29%7Bvar%20e%3Dfunction%28%29%7Bfor%28var%20e%3Ddocument.querySelector%28%22.z-listitem-img-checkbox%22%29%2Ct%3De%3Fe.parentElement%3Anull%2Cn%3D0%3Bn%3C12%26%26t%3Bn%2B%2B%29%7Bfor%28var%20r%3Dt.querySelectorAll%28%22.z-paging-text%22%29%2Co%3D0%3Bo%3Cr.length%3Bo%2B%2B%29if%28/%5Cd/.test%28r%5Bo%5D.textContent%29%29return%20r%5Bo%5D%3Bt%3Dt.parentElement%7Dfor%28var%20i%3Ddocument.querySelectorAll%28%22.z-paging-text%22%29%2Ca%3D0%3Ba%3Ci.length%3Ba%2B%2B%29if%28/%5Cd/.test%28i%5Ba%5D.textContent%29%29return%20i%5Ba%5D%3Breturn%20null%7D%28%29%3Bif%28%21e%29return%20null%3Bvar%20t%3D/%28%5Cd%2B%29/.exec%28e.textContent%29%3Bif%28%21t%29return%20null%3Bvar%20n%3DparseInt%28t%5B1%5D%2C10%29%3Breturn%20isNaN%28n%29%3Fnull%3An%7Dfunction%20P%28%29%7Bvar%20e%3DM%28%22.z-paging-inp%22%29%3Bif%28%21e%29return%20null%3Bvar%20t%3DparseInt%28e.value%2C10%29%3Breturn%20isNaN%28t%29%3Fnull%3At%7Dfunction%20B%28e%29%7Be%3F%28p.textContent%3D%22%E2%96%A0%20Parar%20Autom%C3%A1tico%22%2Cp.style.background%3D%22%23dc2626%22%29%3A%28p.textContent%3D%22%E2%96%B6%20Iniciar%20Autom%C3%A1tico%22%2Cp.style.background%3D%22%230891b2%22%29%7D%7D%28%29%3B%3Bvoid%200%3B" onclick="alert('Drag this button to your bookmarks bar instead of clicking it.'); return false;">📋 Verificador de Beneficiários v6.3</a>
+    </div>
+    <p class="hint">If dragging doesn't work: right-click your bookmarks bar → <em>New Bookmark</em> → name it "Verificador de Beneficiários v6.3" → for the URL, click "Show raw code" below, copy all of it, and paste it into the URL field.</p>
+    <p class="hint"><strong>Already have an older bookmark?</strong> Delete it first (right-click it → Delete), then add this one.</p>
+
+    <details>
+      <summary>Show raw code (for manual bookmark creation)</summary>
+      <p style="font-size:13px;">Select all the text in the box below (click inside, <span class="inline-code">Ctrl+A</span>, <span class="inline-code">Ctrl+C</span>) and paste it as the bookmark's URL/Location.</p>
+      <textarea readonly style="width:100%;height:90px;font-family:monospace;font-size:11px;" onclick="this.select()">javascript:%21function%28%29%7B%22use%20strict%22%3Bvar%20e%3Ddocument.getElementById%28%22cw-panel%22%29%3Bif%28e%29e.style.display%3D%22block%22%3Belse%7Bvar%20t%3D%22einas_cw_list%22%2Cn%3D%22einas_cw_matched%22%2Cr%3D%22einas_cw_matched_out%22%2Co%3D%7B%7D%2Ci%3D%7B%7D%2Ca%3D%7B%7D%2Cc%3D%211%3B%21function%28%29%7Btry%7Bvar%20e%3DsessionStorage.getItem%28t%29%3Be%26%26%28o%3DJSON.parse%28e%29%29%7Dcatch%28e%29%7B%7Dtry%7Bvar%20c%3DsessionStorage.getItem%28n%29%3Bc%26%26%28i%3DJSON.parse%28c%29%29%7Dcatch%28e%29%7B%7Dtry%7Bvar%20l%3DsessionStorage.getItem%28r%29%3Bl%26%26%28a%3DJSON.parse%28l%29%29%7Dcatch%28e%29%7B%7D%7D%28%29%3Bvar%20l%3Ddocument.createElement%28%22div%22%29%3Bl.id%3D%22cw-panel%22%2Cl.style.cssText%3D%5B%22position%3Afixed%22%2C%22top%3A12px%22%2C%22right%3A12px%22%2C%22width%3A340px%22%2C%22max-height%3A90vh%22%2C%22overflow%3Aauto%22%2C%22background%3A%23ffffff%22%2C%22border%3A2px%20solid%20%232563eb%22%2C%22border-radius%3A8px%22%2C%22box-shadow%3A0%204px%2018px%20rgba%280%2C0%2C0%2C.25%29%22%2C%22z-index%3A999999%22%2C%22font-family%3AArial%2Csans-serif%22%2C%22font-size%3A13px%22%2C%22color%3A%23111%22%2C%22padding%3A10px%22%5D.join%28%22%3B%22%29%2Cl.innerHTML%3D%27%3Cdiv%20style%3D%22display%3Aflex%3Bjustify-content%3Aspace-between%3Balign-items%3Acenter%3Bmargin-bottom%3A6px%3B%22%3E%3Cstrong%20style%3D%22font-size%3A14px%3B%22%3EVerificador%20de%20Benefici%C3%A1rios%20%3Cspan%20style%3D%22font-weight%3Anormal%3Bcolor%3A%23888%3Bfont-size%3A11px%3B%22%3Ev6.3%3C/span%3E%3C/strong%3E%3Cbutton%20id%3D%22cw-close%22%20style%3D%22border%3Anone%3Bbackground%3A%23eee%3Bborder-radius%3A4px%3Bcursor%3Apointer%3Bpadding%3A2px%208px%3B%22%3E%C3%97%3C/button%3E%3C/div%3E%3Cdiv%20id%3D%22cw-loadbox%22%3E%3Cdiv%20style%3D%22margin-bottom%3A4px%3B%22%3EColoque%20a%20lista%20de%20IDs%20copiada%20do%20Excel%20%28uma%20coluna%2C%20Ctrl%2BC%20e%20depois%20Ctrl%2BV%20aqui%29%3A%3C/div%3E%3Ctextarea%20id%3D%22cw-textarea%22%20rows%3D%226%22%20style%3D%22width%3A100%25%3Bbox-sizing%3Aborder-box%3Bfont-family%3Amonospace%3Bfont-size%3A12px%3B%22%3E%3C/textarea%3E%3Cbutton%20id%3D%22cw-load%22%20style%3D%22margin-top%3A6px%3Bpadding%3A5px%2010px%3Bbackground%3A%232563eb%3Bcolor%3A%23fff%3Bborder%3Anone%3Bborder-radius%3A4px%3Bcursor%3Apointer%3B%22%3ECarrega%20C%C3%B3digos%20AF%3C/button%3E%3Cbutton%20id%3D%22cw-clear%22%20style%3D%22margin-top%3A6px%3Bmargin-left%3A6px%3Bpadding%3A5px%2010px%3Bbackground%3A%23dc2626%3Bcolor%3A%23fff%3Bborder%3Anone%3Bborder-radius%3A4px%3Bcursor%3Apointer%3B%22%3ELimpar%20C%C3%B3digo%20AF%3C/button%3E%3C/div%3E%3Cdiv%20id%3D%22cw-status%22%20style%3D%22margin-top%3A8px%3Bfont-weight%3Abold%3B%22%3E%3C/div%3E%3Clabel%20style%3D%22display%3Ablock%3Bmargin-top%3A6px%3B%22%3E%3Cinput%20type%3D%22checkbox%22%20id%3D%22cw-inverso%22%20/%3E%20Modo%20Inverso%20%28seleciona%20quem%20N%C3%83O%20est%C3%A1%20na%20lista%29%3C/label%3E%3Cdiv%20style%3D%22margin-top%3A6px%3B%22%3E%3Cbutton%20id%3D%22cw-auto%22%20style%3D%22padding%3A5px%2010px%3Bbackground%3A%230891b2%3Bcolor%3A%23fff%3Bborder%3Anone%3Bborder-radius%3A4px%3Bcursor%3Apointer%3Bwidth%3A100%25%3B%22%3E%E2%96%B6%20Iniciar%20Autom%C3%A1tico%3C/button%3E%3C/div%3E%3Cdiv%20id%3D%22cw-log%22%20style%3D%22margin-top%3A8px%3Bmax-height%3A180px%3Boverflow%3Aauto%3Bborder-top%3A1px%20solid%20%23ddd%3Bpadding-top%3A6px%3B%22%3E%3C/div%3E%27%2Cdocument.body.appendChild%28l%29%3Bvar%20s%3Dl.querySelector%28%22%23cw-status%22%29%2Cu%3Dl.querySelector%28%22%23cw-log%22%29%2Cd%3Dl.querySelector%28%22%23cw-inverso%22%29%2Cf%3Dl.querySelector%28%22%23cw-textarea%22%29%2Cp%3Dl.querySelector%28%22%23cw-auto%22%29%3Bif%28l.querySelector%28%22%23cw-close%22%29.onclick%3Dfunction%28%29%7Bl.style.display%3D%22none%22%7D%2Cl.querySelector%28%22%23cw-load%22%29.onclick%3Dfunction%28%29%7Bvar%20e%3Df.value%3Bif%28e.trim%28%29%29%7Bvar%20t%3De.split%28/%5Cr%3F%5Cn/%29%2Cn%3D0%3Bt.forEach%28function%28e%29%7Bvar%20t%3De.trim%28%29%3Bif%28t%29%7Bvar%20r%3Db%28t.split%28/%5B%5Ct%5Cs%5D%2B/%29%5B0%5D%29%3Br%26%26%28o%5Br%5D%3D%210%2Cn%2B%2B%29%7D%7D%29%2Ch%28%29%2Cz%28%29%2CI%28%22Carregados%20%22%2Bn%2B%22%20IDs%20da%20lista%20colada.%22%29%2Cf.value%3D%22%22%7D%7D%2Cl.querySelector%28%22%23cw-clear%22%29.onclick%3Dfunction%28%29%7Bo%3D%7B%7D%2Ci%3D%7B%7D%2Ca%3D%7B%7D%2Ch%28%29%2Cw%28%29%2CS%28%29%2Cz%28%29%2Cu.innerHTML%3D%22%22%2CI%28%22Lista%20e%20progresso%20apagados.%22%29%7D%2Cd.onchange%3Dfunction%28%29%7Bc%3Dd.checked%2Cz%28%29%2CI%28c%3F%22Modo%20Inverso%20ativado%3A%20ao%20iniciar%20o%20autom%C3%A1tico%2C%20vai%20selecionar%20quem%20N%C3%83O%20est%C3%A1%20na%20lista%20carregada.%22%3A%22Modo%20Inverso%20desativado%3A%20ao%20iniciar%20o%20autom%C3%A1tico%2C%20vai%20selecionar%20quem%20EST%C3%81%20na%20lista%20carregada.%22%2C%22%23888%22%29%7D%2Cc%3Dd.checked%2Cz%28%29%2Ck%28%29%3E0%29%7Bvar%20g%3Dc%3FC%28%29%3Aq%28%29%3BI%28%22Lista%20restaurada%20%28%22%2Bk%28%29%2B%22%20IDs%29%20e%20%22%2Bg%2B%22%20j%C3%A1%20selecionados.%22%29%7Dvar%20m%3D%211%2Cv%3D%5B%5D%2Cx%3D%211%2Cy%3D%211%3Bp.onclick%3Dfunction%28%29%7Bx%3Fy%3D%210%3Aasync%20function%28%29%7Bif%28k%28%29%29%7Bx%3D%210%2Cy%3D%211%2CB%28%210%29%2CI%28%22Modo%20autom%C3%A1tico%20iniciado%22%2B%28c%3F%22%20%28Modo%20Inverso%29.%22%3A%22.%22%29%2C%22%230891b2%22%29%3Bfor%28var%20e%3D1%3B%21y%26%26e%3C%3D500%26%26%28O%28%29%2Cawait%20E%28150%29%2C%21y%29%3B%29%7Bif%28J%28%29%29%7BI%28%22Todos%20os%20benefici%C3%A1rios%20da%20lista%20foram%20encontrados%20%E2%80%94%20parado%20automaticamente.%22%2C%22%23059669%22%29%3Bbreak%7Dvar%20t%3DM%28%22.z-paging-next%22%29%3Bif%28%21t%29%7BI%28%22Bot%C3%A3o%20de%20p%C3%A1gina%20seguinte%20n%C3%A3o%20encontrado%20%E2%80%94%20parado.%22%2C%22%23dc2626%22%29%3Bbreak%7Dvar%20n%3DL%28%29%2Cr%3DP%28%29%3Bif%28n%26%26r%26%26r%3E%3Dn%29%7BI%28%22%C3%9Altima%20p%C3%A1gina%20atingida%20%28p%C3%A1gina%20%22%2Br%2B%22%20de%20%22%2Bn%2B%22%29.%22%2C%22%230891b2%22%29%3Bbreak%7Dvar%20o%3Dj%28%29%3Bt.click%28%29%3Bvar%20i%3Dawait%20D%28o%2CT%28%29%29%3Bif%28y%29break%3Bif%28%21i.changed%29%7BI%28%22Fim%20da%20lista%20atingido%20%28%C3%BAltima%20p%C3%A1gina%29.%22%2C%22%230891b2%22%29%3Bbreak%7D_%28i.elapsed%29%2Ce%2B%2B%3Bvar%20a%3DM%28%22.z-paging-inp%22%29%2Cl%3DL%28%29%3BI%28%22P%C3%A1gina%20seguinte%20carregada%22%2B%28a%3F%22%20%28p%C3%A1gina%20%22%2Ba.value%2B%28l%3F%22%20de%20%22%2Bl%3A%22%22%29%2B%22%29%22%3A%22%22%29%2B%22.%22%2C%22%23888%22%29%2Cawait%20E%28250%29%7De%3E500%26%26I%28%22Limite%20de%20seguran%C3%A7a%20de%20p%C3%A1ginas%20atingido%20%28500%29%20%E2%80%94%20parado.%22%2C%22%23dc2626%22%29%2Cy%26%26x%26%26I%28%22Modo%20autom%C3%A1tico%20parado%20pelo%20utilizador.%22%2C%22%23888%22%29%2CO%28%29%2Cx%3D%211%2CB%28%211%29%2Cz%28%29%7Delse%20I%28%22Carregue%20uma%20lista%20antes%20de%20iniciar%20o%20modo%20autom%C3%A1tico.%22%2C%22%23dc2626%22%29%7D%28%29%7D%7Dfunction%20b%28e%29%7Breturn%28e%7C%7C%22%22%29.toString%28%29.trim%28%29.toUpperCase%28%29.replace%28/%5Cs%2B/g%2C%22%22%29%7Dfunction%20h%28%29%7Btry%7BsessionStorage.setItem%28t%2CJSON.stringify%28o%29%29%7Dcatch%28e%29%7B%7D%7Dfunction%20w%28%29%7Btry%7BsessionStorage.setItem%28n%2CJSON.stringify%28i%29%29%7Dcatch%28e%29%7B%7D%7Dfunction%20S%28%29%7Btry%7BsessionStorage.setItem%28r%2CJSON.stringify%28a%29%29%7Dcatch%28e%29%7B%7D%7Dfunction%20k%28%29%7Breturn%20Object.keys%28o%29.length%7Dfunction%20q%28%29%7Breturn%20Object.keys%28i%29.length%7Dfunction%20C%28%29%7Breturn%20Object.keys%28a%29.length%7Dfunction%20z%28%29%7Bvar%20e%3Dk%28%29%3Bif%28e%29if%28c%29%7Bvar%20t%3DC%28%29%3Bs.textContent%3Dt%3Ft%2B%22%20benefici%C3%A1rios%20selecionados%20at%C3%A9%20agora%20%28Modo%20Inverso%29%22%3A%22Nenhum%20benefici%C3%A1rio%20selecionado%20ainda%20%28Modo%20Inverso%29.%22%7Delse%7Bvar%20n%3Dq%28%29%3Bs.textContent%3Dn%2B%22%20de%20%22%2Be%2B%22%20benefici%C3%A1rios%20encontrados%20at%C3%A9%20agora%22%7Delse%20s.textContent%3D%22Nenhuma%20lista%20carregada.%22%7Dfunction%20I%28e%2Ct%29%7Bvar%20n%3Ddocument.createElement%28%22div%22%29%3Bn.textContent%3De%2Ct%26%26%28n.style.color%3Dt%29%2Cu.insertBefore%28n%2Cu.firstChild%29%7Dfunction%20N%28%29%7Bvar%20e%2Ct%3D%28e%3Ddocument.querySelector%28%22.z-listitem-img-checkbox%22%29%29%3Fe.closest%28%22tbody%22%29%3Anull%3Breturn%20t%3Ft.querySelectorAll%28%22tr.z-listitem%22%29%3Adocument.querySelectorAll%28%22tr.z-listitem%22%29%7Dfunction%20A%28e%29%7Bvar%20t%3De.querySelectorAll%28%22td%22%29%3Bif%28%21t.length%29return%20null%3Bvar%20n%3Dt%5B0%5D.querySelectorAll%28%22.z-label%22%29%3Breturn%20n.length%3Fn%5Bn.length-1%5D.textContent%3Anull%7Dfunction%20O%28%29%7Bif%28%21m%29%7Bm%3D%210%3Btry%7Bvar%20e%3DN%28%29%2Ct%3D0%3Be.forEach%28function%28e%29%7Bvar%20n%3DA%28e%29%2Cr%3Dfunction%28e%29%7Bvar%20t%3De.querySelectorAll%28%22td%22%29%3Bif%28t.length%3C3%29return%20null%3Bvar%20n%3Dt%5B2%5D.querySelector%28%22.z-label%22%29%3Breturn%20n%3Fn.textContent%3Anull%7D%28e%29%3Bif%28n%29%7Bvar%20l%3Db%28n%29%2Cs%3Do.hasOwnProperty%28l%29%3Bif%28c%3F%21s%3As%29%7Bvar%20u%3Dc%3Fa%3Ai%3Be.style.outline%3D%223px%20solid%20%23059669%22%2Cfunction%28e%29%7Breturn-1%21%3D%3De.className.indexOf%28%22z-listitem-seld%22%29%7D%28e%29%7C%7Cu%5Bl%5D%7C%7Cfunction%28e%29%7Bvar%20t%3Dfunction%28e%29%7Breturn%20e.querySelector%28%22.z-listitem-img-checkbox%22%29%7D%28e%29%3B%21%21t%26%26t.click%28%29%7D%28e%29%2Cu%5Bl%5D%7C%7C%28I%28%22Selecionado%3A%20%22%2B%28r%7C%7Cl%29%2B%22%20%28%22%2Bn%2B%22%29%22%2C%22%23059669%22%29%2Ct%2B%2B%29%2Cu%5Bl%5D%3D%210%7Delse%20e.style.outline%3D%22%22%7D%7D%29%2Ct%3E0%26%26%28c%3FS%28%29%3Aw%28%29%29%2Cz%28%29%7Dfinally%7Bm%3D%211%7D%7D%7Dfunction%20E%28e%29%7Breturn%20new%20Promise%28function%28t%29%7BsetTimeout%28t%2Ce%29%7D%29%7Dfunction%20M%28e%29%7Bfor%28var%20t%3Ddocument.querySelector%28%22.z-listitem-img-checkbox%22%29%2Cn%3Dt%3Ft.parentElement%3Anull%2Cr%3D0%3Br%3C12%26%26n%3Br%2B%2B%29%7Bvar%20o%3Dn.querySelector%28e%29%3Bif%28o%29return%20o%3Bn%3Dn.parentElement%7Dreturn%20document.querySelector%28e%29%7Dfunction%20j%28%29%7Bvar%20e%3DN%28%29%2Ct%3D%5B%5D%3Breturn%20e.forEach%28function%28e%29%7Bt.push%28A%28e%29%7C%7C%22%22%29%7D%29%2Ce.length%2B%22%7C%22%2Bt.join%28%22%2C%22%29%7Dfunction%20D%28e%2Ct%29%7Breturn%20new%20Promise%28function%28n%29%7Bvar%20r%3DDate.now%28%29%2Co%3D%211%3B%21function%20i%28%29%7Bif%28y%29n%28%7Bchanged%3A%211%2Celapsed%3ADate.now%28%29-r%7D%29%3Belse%20if%28j%28%29%3D%3D%3De%29%7Bvar%20a%3DDate.now%28%29-r%3B%21o%26%26a%3E8e3%26%26%28o%3D%210%2CI%28%22A%20aguardar%20que%20a%20p%C3%A1gina%20seguinte%20carregue%20%28est%C3%A1%20a%20demorar%20mais%20que%20o%20normal%29...%22%2C%22%23888%22%29%29%2Ca%3Et%3Fn%28%7Bchanged%3A%211%2Celapsed%3Aa%7D%29%3AsetTimeout%28i%2C200%29%7Delse%20n%28%7Bchanged%3A%210%2Celapsed%3ADate.now%28%29-r%7D%29%7D%28%29%7D%29%7Dfunction%20T%28%29%7Bif%28%21v.length%29return%202e4%3Bvar%20e%3Dv.slice%28%29.sort%28function%28e%2Ct%29%7Breturn%20e-t%7D%29%2Ct%3D4%2Ae%5BMath.floor%28e.length/2%29%5D%3Breturn%20t%3C15e3%26%26%28t%3D15e3%29%2Ct%3E45e3%26%26%28t%3D45e3%29%2Ct%7Dfunction%20_%28e%29%7Bv.push%28e%29%2Cv.length%3E10%26%26v.shift%28%29%7Dfunction%20J%28%29%7Bif%28c%29return%211%3Bif%28%21k%28%29%29return%211%3Bfor%28var%20e%3DObject.keys%28o%29%2Ct%3D0%3Bt%3Ce.length%3Bt%2B%2B%29if%28%21i%5Be%5Bt%5D%5D%29return%211%3Breturn%210%7Dfunction%20L%28%29%7Bvar%20e%3Dfunction%28%29%7Bfor%28var%20e%3Ddocument.querySelector%28%22.z-listitem-img-checkbox%22%29%2Ct%3De%3Fe.parentElement%3Anull%2Cn%3D0%3Bn%3C12%26%26t%3Bn%2B%2B%29%7Bfor%28var%20r%3Dt.querySelectorAll%28%22.z-paging-text%22%29%2Co%3D0%3Bo%3Cr.length%3Bo%2B%2B%29if%28/%5Cd/.test%28r%5Bo%5D.textContent%29%29return%20r%5Bo%5D%3Bt%3Dt.parentElement%7Dfor%28var%20i%3Ddocument.querySelectorAll%28%22.z-paging-text%22%29%2Ca%3D0%3Ba%3Ci.length%3Ba%2B%2B%29if%28/%5Cd/.test%28i%5Ba%5D.textContent%29%29return%20i%5Ba%5D%3Breturn%20null%7D%28%29%3Bif%28%21e%29return%20null%3Bvar%20t%3D/%28%5Cd%2B%29/.exec%28e.textContent%29%3Bif%28%21t%29return%20null%3Bvar%20n%3DparseInt%28t%5B1%5D%2C10%29%3Breturn%20isNaN%28n%29%3Fnull%3An%7Dfunction%20P%28%29%7Bvar%20e%3DM%28%22.z-paging-inp%22%29%3Bif%28%21e%29return%20null%3Bvar%20t%3DparseInt%28e.value%2C10%29%3Breturn%20isNaN%28t%29%3Fnull%3At%7Dfunction%20B%28e%29%7Be%3F%28p.textContent%3D%22%E2%96%A0%20Parar%20Autom%C3%A1tico%22%2Cp.style.background%3D%22%23dc2626%22%29%3A%28p.textContent%3D%22%E2%96%B6%20Iniciar%20Autom%C3%A1tico%22%2Cp.style.background%3D%22%230891b2%22%29%7D%7D%28%29%3B%3Bvoid%200%3B</textarea>
+    </details>
+  </div>
+
+  <h2><span class="step-num">2</span>On the e-INAS page: filter to your Bairro, then load your list</h2>
+  <div class="card">
+    <ol>
+      <li>Use e-INAS's own <strong>Filtros de Pesquisa</strong> section and click <strong>Aplicar Filtros</strong>, as you normally do.</li>
+      <li>In Excel, select just the <strong>NUMERO IDENTIFICACAO</strong> column for that post (one column), and copy it (<span class="inline-code">Ctrl+C</span>).</li>
+      <li>Click your <strong>Verificador de Beneficiários</strong> bookmark. A panel appears top-right.</li>
+      <li>Click inside the text box and paste (<span class="inline-code">Ctrl+V</span>).</li>
+      <li>Click <strong>Carrega Códigos AF</strong>. Nothing on the page changes yet &mdash; this only stores your list.</li>
+    </ol>
+  </div>
+
+  <h2><span class="step-num">3</span>Choose which mode you want</h2>
+  <div class="card">
+    <p><strong>Normal mode (checkbox unchecked, the default):</strong> when you run the automatic mode, it selects people who ARE on your pasted list.</p>
+    <p><strong>Modo Inverso (checkbox checked):</strong> when you run the automatic mode, it selects people who are <strong>NOT</strong> on your pasted list &mdash; for finding beneficiaries at a post who need to be reallocated elsewhere.</p>
+    <p style="margin-bottom:0;">Ticking this checkbox only updates the status line for your own reference &mdash; it does not scan or select anything by itself. Each mode keeps its own separate progress count, so switching back and forth doesn't lose either one's results.</p>
+  </div>
+
+  <h2><span class="step-num">4</span>Let it run automatically</h2>
+  <div class="card">
+    <p>Click <strong>▶ Iniciar Automático</strong>. This is the only action that ever ticks a checkbox. It scans and ticks matches on the current page (using whichever mode is active), clicks e-INAS's "next" button, waits for the new page to genuinely load, and repeats.</p>
+    <p>It stops on its own when:</p>
+    <ul>
+      <li><strong>Everyone on the list is found</strong> (normal mode only &mdash; Modo Inverso always pages all the way through, since there's no fixed count to reach).</li>
+      <li><strong>The last page is reached</strong> &mdash; confirmed via e-INAS's own page counter when available, or inferred if the list stops changing.</li>
+      <li><strong>You click the button again</strong> to stop it manually (it finishes the current page first).</li>
+    </ul>
+  </div>
+
+  <div class="ok">
+    <strong>Status line:</strong> normal mode reads "X de N beneficiários encontrados até agora". Modo Inverso reads "X beneficiários selecionados até agora (Modo Inverso)" &mdash; a running count, since there's no fixed N to compare against.
+  </div>
+
+  <h2><span class="step-num">5</span>Moving to the next post/bairro</h2>
+  <div class="card">
+    <p>Click <strong>Limpar Código AF</strong> before pasting a new list for a different post. This resets both modes' progress together.</p>
+  </div>
+
+  <h2>Good to know</h2>
+  <ul>
+    <li><strong>Matching is by ID only</strong>, exact string match &mdash; unique, no risk of two different people's IDs colliding. The pasted list is ID-only too, since names were never used for matching.</li>
+    <li><strong>Iniciar Automático is the only trigger.</strong> Pasting a list, clicking Carrega Códigos AF, and toggling Modo Inverso are all inert &mdash; they update the panel's own display only.</li>
+    <li><strong>Matching is scoped to a single table</strong> and cannot act on any other list widget on the page, even if one happened to contain a matching ID.</li>
+    <li><strong>Never un-ticks anything</strong>, in either mode &mdash; it only ever adds selections.</li>
+    <li>Nothing is sent anywhere &mdash; the script runs entirely inside your browser tab.</li>
+    <li>Clicking the bookmarklet again just re-opens the same panel; it won't duplicate it.</li>
+    <li>Automatic mode has a built-in safety cap of 500 pages.</li>
+  </ul>
+
+  <details>
+    <summary>Show the full script (for reference, or to paste into the browser console instead of using a bookmark)</summary>
+    <p style="font-size:13px;">Open the e-INAS page, press <span class="inline-code">F12</span> (or <span class="inline-code">Ctrl+Shift+K</span>), paste this whole block in, then press Enter. Firefox may first ask you to type <span class="inline-code">allow pasting</span> and press Enter before it lets you paste.</p>
+    <pre><code>(function () {
+  'use strict';
+
+  // Avoid double-injection if the bookmarklet is clicked twice
+  var existing = document.getElementById('cw-panel');
+  if (existing) {
+    existing.style.display = 'block';
+    return;
+  }
+
+  var STORAGE_LIST = 'einas_cw_list';
+  var STORAGE_MATCHED = 'einas_cw_matched';
+  var STORAGE_MATCHED_OUT = 'einas_cw_matched_out';
+
+  function normId(s) {
+    return (s || '').toString().trim().toUpperCase().replace(/\s+/g, '');
+  }
+
+  // ---------- State ----------
+  var targetMap = {}; // normalized ID -&gt; name (from pasted Excel data)
+  var matchedIds = {}; // normalized ID -&gt; true, once ticked (normal mode: people ON the list)
+  var matchedOutOfList = {}; // normalized ID -&gt; true, once ticked (Modo Inverso: people NOT on the list)
+  var inversoMode = false;
+
+  function loadState() {
+    try {
+      var l = sessionStorage.getItem(STORAGE_LIST);
+      if (l) targetMap = JSON.parse(l);
+    } catch (e) {}
+    try {
+      var m = sessionStorage.getItem(STORAGE_MATCHED);
+      if (m) matchedIds = JSON.parse(m);
+    } catch (e) {}
+    try {
+      var o = sessionStorage.getItem(STORAGE_MATCHED_OUT);
+      if (o) matchedOutOfList = JSON.parse(o);
+    } catch (e) {}
+  }
+
+  function saveList() {
+    try { sessionStorage.setItem(STORAGE_LIST, JSON.stringify(targetMap)); } catch (e) {}
+  }
+  function saveMatched() {
+    try { sessionStorage.setItem(STORAGE_MATCHED, JSON.stringify(matchedIds)); } catch (e) {}
+  }
+  function saveMatchedOut() {
+    try { sessionStorage.setItem(STORAGE_MATCHED_OUT, JSON.stringify(matchedOutOfList)); } catch (e) {}
+  }
+
+  loadState();
+
+  // ---------- UI ----------
+  var panel = document.createElement('div');
+  panel.id = 'cw-panel';
+  panel.style.cssText = [
+    'position:fixed', 'top:12px', 'right:12px', 'width:340px', 'max-height:90vh',
+    'overflow:auto', 'background:#ffffff', 'border:2px solid #2563eb', 'border-radius:8px',
+    'box-shadow:0 4px 18px rgba(0,0,0,.25)', 'z-index:999999', 'font-family:Arial,sans-serif',
+    'font-size:13px', 'color:#111', 'padding:10px'
+  ].join(';');
+
+  panel.innerHTML =
+    '&lt;div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"&gt;' +
+      '&lt;strong style="font-size:14px;"&gt;Verificador de Beneficiários &lt;span style="font-weight:normal;color:#888;font-size:11px;"&gt;v6.3&lt;/span&gt;&lt;/strong&gt;' +
+      '&lt;button id="cw-close" style="border:none;background:#eee;border-radius:4px;cursor:pointer;padding:2px 8px;"&gt;×&lt;/button&gt;' +
+    '&lt;/div&gt;' +
+    '&lt;div id="cw-loadbox"&gt;' +
+      '&lt;div style="margin-bottom:4px;"&gt;Coloque a lista de IDs copiada do Excel (uma coluna, Ctrl+C e depois Ctrl+V aqui):&lt;/div&gt;' +
+      '&lt;textarea id="cw-textarea" rows="6" style="width:100%;box-sizing:border-box;font-family:monospace;font-size:12px;"&gt;&lt;/textarea&gt;' +
+      '&lt;button id="cw-load" style="margin-top:6px;padding:5px 10px;background:#2563eb;color:#fff;border:none;border-radius:4px;cursor:pointer;"&gt;Carrega Códigos AF&lt;/button&gt;' +
+      '&lt;button id="cw-clear" style="margin-top:6px;margin-left:6px;padding:5px 10px;background:#dc2626;color:#fff;border:none;border-radius:4px;cursor:pointer;"&gt;Limpar Código AF&lt;/button&gt;' +
+    '&lt;/div&gt;' +
+    '&lt;div id="cw-status" style="margin-top:8px;font-weight:bold;"&gt;&lt;/div&gt;' +
+    '&lt;label style="display:block;margin-top:6px;"&gt;' +
+      '&lt;input type="checkbox" id="cw-inverso" /&gt; Modo Inverso (seleciona quem NÃO está na lista)' +
+    '&lt;/label&gt;' +
+    '&lt;div style="margin-top:6px;"&gt;' +
+      '&lt;button id="cw-auto" style="padding:5px 10px;background:#0891b2;color:#fff;border:none;border-radius:4px;cursor:pointer;width:100%;"&gt;▶ Iniciar Automático&lt;/button&gt;' +
+    '&lt;/div&gt;' +
+    '&lt;div id="cw-log" style="margin-top:8px;max-height:180px;overflow:auto;border-top:1px solid #ddd;padding-top:6px;"&gt;&lt;/div&gt;';
+
+  document.body.appendChild(panel);
+
+  var statusEl = panel.querySelector('#cw-status');
+  var logEl = panel.querySelector('#cw-log');
+  var inversoEl = panel.querySelector('#cw-inverso');
+  var textareaEl = panel.querySelector('#cw-textarea');
+  var autoBtnEl = panel.querySelector('#cw-auto');
+
+  panel.querySelector('#cw-close').onclick = function () {
+    panel.style.display = 'none';
+  };
+
+  // Loading a list only stores it — it does NOT scan or click anything.
+  // The only action that ever ticks a checkbox is "Iniciar Automático".
+  panel.querySelector('#cw-load').onclick = function () {
+    var raw = textareaEl.value;
+    if (!raw.trim()) { return; }
+    var lines = raw.split(/\r?\n/);
+    var count = 0;
+    lines.forEach(function (line) {
+      var trimmed = line.trim();
+      if (!trimmed) return;
+      var firstToken = trimmed.split(/[\t\s]+/)[0]; // ID only; ignores anything after it on the line
+      var id = normId(firstToken);
+      if (id) {
+        targetMap[id] = true;
+        count++;
+      }
+    });
+    saveList();
+    updateStatus();
+    logMsg('Carregados ' + count + ' IDs da lista colada.');
+    textareaEl.value = '';
+  };
+
+  panel.querySelector('#cw-clear').onclick = function () {
+    targetMap = {};
+    matchedIds = {};
+    matchedOutOfList = {};
+    saveList();
+    saveMatched();
+    saveMatchedOut();
+    updateStatus();
+    logEl.innerHTML = '';
+    logMsg('Lista e progresso apagados.');
+  };
+
+  // Switching modes only updates the status readout — it does NOT scan or
+  // click anything either. Actual selection only happens via "Iniciar
+  // Automático", so ticking this box on its own never changes e-INAS.
+  inversoEl.onchange = function () {
+    inversoMode = inversoEl.checked;
+    updateStatus();
+    logMsg(inversoMode
+      ? 'Modo Inverso ativado: ao iniciar o automático, vai selecionar quem NÃO está na lista carregada.'
+      : 'Modo Inverso desativado: ao iniciar o automático, vai selecionar quem ESTÁ na lista carregada.', '#888');
+  };
+  inversoMode = inversoEl.checked;
+
+  function totalTargets() { return Object.keys(targetMap).length; }
+  function totalMatched() { return Object.keys(matchedIds).length; }
+  function totalMatchedOut() { return Object.keys(matchedOutOfList).length; }
+
+  function updateStatus() {
+    var total = totalTargets();
+    if (!total) {
+      statusEl.textContent = 'Nenhuma lista carregada.';
+      return;
+    }
+    if (inversoMode) {
+      var countOut = totalMatchedOut();
+      statusEl.textContent = countOut
+        ? (countOut + ' beneficiários selecionados até agora (Modo Inverso)')
+        : 'Nenhum beneficiário selecionado ainda (Modo Inverso).';
+    } else {
+      var found = totalMatched();
+      statusEl.textContent = found + ' de ' + total + ' beneficiários encontrados até agora';
+    }
+  }
+
+  function logMsg(text, color) {
+    var line = document.createElement('div');
+    line.textContent = text;
+    if (color) line.style.color = color;
+    logEl.insertBefore(line, logEl.firstChild);
+  }
+
+  updateStatus();
+  if (totalTargets() &gt; 0) {
+    var restoredCount = inversoMode ? totalMatchedOut() : totalMatched();
+    logMsg('Lista restaurada (' + totalTargets() + ' IDs) e ' + restoredCount + ' já selecionados.');
+  }
+
+  // ---------- Matching logic ----------
+  function getRowsContainer() {
+    // Anchor to the specific tbody that actually holds beneficiary checkboxes,
+    // so we never read/click rows belonging to some other list widget on the
+    // page that happens to share the same z-listitem row classes.
+    var anyCheckbox = document.querySelector('.z-listitem-img-checkbox');
+    return anyCheckbox ? anyCheckbox.closest('tbody') : null;
+  }
+
+  function findRows() {
+    // Rows are &lt;tr class="z-listitem ..."&gt; with checkbox spans inside the first &lt;td&gt;
+    var container = getRowsContainer();
+    if (container) return container.querySelectorAll('tr.z-listitem');
+    return document.querySelectorAll('tr.z-listitem'); // fallback if none found yet
+  }
+
+  function getRowId(tr) {
+    var tds = tr.querySelectorAll('td');
+    if (!tds.length) return null;
+    var labels = tds[0].querySelectorAll('.z-label');
+    // first td contains the checkbox span + one z-label span with the ID text
+    if (labels.length) return labels[labels.length - 1].textContent;
+    return null;
+  }
+
+  function getRowName(tr) {
+    var tds = tr.querySelectorAll('td');
+    if (tds.length &lt; 3) return null;
+    var label = tds[2].querySelector('.z-label');
+    return label ? label.textContent : null;
+  }
+
+  function getCheckboxSpan(tr) {
+    return tr.querySelector('.z-listitem-img-checkbox');
+  }
+
+  function isSelected(tr) {
+    return tr.className.indexOf('z-listitem-seld') !== -1;
+  }
+
+  function clickCheckbox(tr) {
+    var cb = getCheckboxSpan(tr);
+    if (!cb) return false;
+    cb.click();
+    return true;
+  }
+
+  // The ONLY function that ever clicks a real checkbox. It is called from
+  // exactly one place: inside the "Iniciar Automático" loop below.
+  var scanning = false;
+  function scanAndMark() {
+    if (scanning) return;
+    scanning = true;
+    try {
+      var rows = findRows();
+      var newlyMatched = 0;
+      rows.forEach(function (tr) {
+        var idRaw = getRowId(tr);
+        var name = getRowName(tr);
+        if (!idRaw) return;
+        var id = normId(idRaw);
+        var isTarget = targetMap.hasOwnProperty(id);
+        var shouldSelect = inversoMode ? !isTarget : isTarget;
+
+        if (!shouldSelect) {
+          tr.style.outline = '';
+          return;
+        }
+
+        var trackObj = inversoMode ? matchedOutOfList : matchedIds;
+        tr.style.outline = '3px solid #059669';
+        if (!isSelected(tr) &amp;&amp; !trackObj[id]) {
+          clickCheckbox(tr);
+        }
+        if (!trackObj[id]) {
+          logMsg('Selecionado: ' + (name || id) + ' (' + idRaw + ')', '#059669');
+          newlyMatched++;
+        }
+        trackObj[id] = true;
+      });
+      if (newlyMatched &gt; 0) {
+        if (inversoMode) saveMatchedOut(); else saveMatched();
+      }
+      updateStatus();
+    } finally {
+      scanning = false;
+    }
+  }
+
+  // ---------- Auto mode: click "next" repeatedly, matching each page ----------
+  function sleep(ms) {
+    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+  }
+
+  // Finds the element matching selector that is nearest to the beneficiary
+  // rows, so we don't accidentally grab a paging/next control belonging to
+  // some other, unrelated widget on the page.
+  function findNear(selector) {
+    var anchor = document.querySelector('.z-listitem-img-checkbox');
+    var node = anchor ? anchor.parentElement : null;
+    for (var i = 0; i &lt; 12 &amp;&amp; node; i++) {
+      var found = node.querySelector(selector);
+      if (found) return found;
+      node = node.parentElement;
+    }
+    return document.querySelector(selector);
+  }
+
+  function rowsSignature() {
+    var rows = findRows();
+    var ids = [];
+    rows.forEach(function (tr) { ids.push(getRowId(tr) || ''); });
+    return rows.length + '|' + ids.join(',');
+  }
+
+  // Waits for the row content to change after clicking "next". Resolves with
+  // {changed, elapsed}. Logs a one-time notice if it's taking unusually long,
+  // so a slow page load never looks like the script silently died.
+  function waitForRowsChange(prevSig, timeoutMs) {
+    return new Promise(function (resolve) {
+      var start = Date.now();
+      var warned = false;
+      (function poll() {
+        if (autoAbort) { resolve({ changed: false, elapsed: Date.now() - start }); return; }
+        var sig = rowsSignature();
+        if (sig !== prevSig) { resolve({ changed: true, elapsed: Date.now() - start }); return; }
+        var elapsed = Date.now() - start;
+        if (!warned &amp;&amp; elapsed &gt; 8000) {
+          warned = true;
+          logMsg('A aguardar que a página seguinte carregue (está a demorar mais que o normal)...', '#888');
+        }
+        if (elapsed &gt; timeoutMs) { resolve({ changed: false, elapsed: elapsed }); return; }
+        setTimeout(poll, 200);
+      })();
+    });
+  }
+
+  // Adaptive timeout: learns from how long real page loads have taken so far
+  // in this run, instead of relying on one fixed guess. This means an
+  // occasional slow load doesn't get mistaken for "reached the last page".
+  var loadDurations = [];
+  var TIMEOUT_FLOOR_MS = 15000;
+  var TIMEOUT_CEILING_MS = 45000;
+  var TIMEOUT_DEFAULT_MS = 20000;
+
+  function currentWaitTimeout() {
+    if (!loadDurations.length) return TIMEOUT_DEFAULT_MS;
+    var sorted = loadDurations.slice().sort(function (a, b) { return a - b; });
+    var median = sorted[Math.floor(sorted.length / 2)];
+    var t = median * 4; // generous safety margin above the typical load time
+    if (t &lt; TIMEOUT_FLOOR_MS) t = TIMEOUT_FLOOR_MS;
+    if (t &gt; TIMEOUT_CEILING_MS) t = TIMEOUT_CEILING_MS;
+    return t;
+  }
+
+  function recordLoadDuration(ms) {
+    loadDurations.push(ms);
+    if (loadDurations.length &gt; 10) loadDurations.shift(); // recent window only
+  }
+
+  function allFound() {
+    // In Modo Inverso there's no fixed target count to reach — the only way
+    // to know we've found everyone NOT on the list is to page through the
+    // entire district, so this early-stop never applies there.
+    if (inversoMode) return false;
+    var total = totalTargets();
+    if (!total) return false;
+    var keys = Object.keys(targetMap);
+    for (var i = 0; i &lt; keys.length; i++) {
+      if (!matchedIds[keys[i]]) return false;
+    }
+    return true;
+  }
+
+  // The paging widget renders TWO spans with class "z-paging-text" (one is an
+  // empty "detail info" placeholder); only the one containing a digit is the
+  // real "/ N" total-pages text, so we specifically look for that one.
+  function findTotalPagesSpan() {
+    var anchor = document.querySelector('.z-listitem-img-checkbox');
+    var node = anchor ? anchor.parentElement : null;
+    for (var i = 0; i &lt; 12 &amp;&amp; node; i++) {
+      var spans = node.querySelectorAll('.z-paging-text');
+      for (var j = 0; j &lt; spans.length; j++) {
+        if (/\d/.test(spans[j].textContent)) return spans[j];
+      }
+      node = node.parentElement;
+    }
+    var allSpans = document.querySelectorAll('.z-paging-text');
+    for (var k = 0; k &lt; allSpans.length; k++) {
+      if (/\d/.test(allSpans[k].textContent)) return allSpans[k];
+    }
+    return null;
+  }
+
+  function getTotalPages() {
+    var span = findTotalPagesSpan();
+    if (!span) return null;
+    var m = /(\d+)/.exec(span.textContent);
+    if (!m) return null;
+    var n = parseInt(m[1], 10);
+    return isNaN(n) ? null : n;
+  }
+
+  function getCurrentPage() {
+    var inp = findNear('.z-paging-inp');
+    if (!inp) return null;
+    var n = parseInt(inp.value, 10);
+    return isNaN(n) ? null : n;
+  }
+
+  var autoRunning = false;
+  var autoAbort = false;
+
+  function setAutoButton(running) {
+    if (running) {
+      autoBtnEl.textContent = '■ Parar Automático';
+      autoBtnEl.style.background = '#dc2626';
+    } else {
+      autoBtnEl.textContent = '▶ Iniciar Automático';
+      autoBtnEl.style.background = '#0891b2';
+    }
+  }
+
+  async function autoRun() {
+    if (!totalTargets()) {
+      logMsg('Carregue uma lista antes de iniciar o modo automático.', '#dc2626');
+      return;
+    }
+    autoRunning = true;
+    autoAbort = false;
+    setAutoButton(true);
+    logMsg('Modo automático iniciado' + (inversoMode ? ' (Modo Inverso).' : '.'), '#0891b2');
+
+    var pagesVisited = 1;
+    var SAFETY_CAP = 500;
+
+    while (!autoAbort &amp;&amp; pagesVisited &lt;= SAFETY_CAP) {
+      scanAndMark();
+      await sleep(150);
+
+      if (autoAbort) break;
+
+      if (allFound()) {
+        logMsg('Todos os beneficiários da lista foram encontrados — parado automaticamente.', '#059669');
+        break;
+      }
+
+      var btn = findNear('.z-paging-next');
+      if (!btn) {
+        logMsg('Botão de página seguinte não encontrado — parado.', '#dc2626');
+        break;
+      }
+
+      // Confident check first: if e-INAS's own page counter says we're
+      // already on the last page, stop immediately instead of clicking
+      // and waiting through a timeout for nothing.
+      var totalPages = getTotalPages();
+      var curPage = getCurrentPage();
+      if (totalPages &amp;&amp; curPage &amp;&amp; curPage &gt;= totalPages) {
+        logMsg('Última página atingida (página ' + curPage + ' de ' + totalPages + ').', '#0891b2');
+        break;
+      }
+
+      var prevSig = rowsSignature();
+      btn.click();
+
+      var waitResult = await waitForRowsChange(prevSig, currentWaitTimeout());
+      if (autoAbort) break;
+
+      if (!waitResult.changed) {
+        logMsg('Fim da lista atingido (última página).', '#0891b2');
+        break;
+      }
+
+      recordLoadDuration(waitResult.elapsed);
+      pagesVisited++;
+      var pageInput = findNear('.z-paging-inp');
+      var totalPagesNow = getTotalPages();
+      logMsg('Página seguinte carregada' +
+        (pageInput ? ' (página ' + pageInput.value + (totalPagesNow ? ' de ' + totalPagesNow : '') + ')' : '') +
+        '.', '#888');
+      await sleep(250);
+    }
+
+    if (pagesVisited &gt; SAFETY_CAP) {
+      logMsg('Limite de segurança de páginas atingido (500) — parado.', '#dc2626');
+    }
+    if (autoAbort &amp;&amp; autoRunning) {
+      logMsg('Modo automático parado pelo utilizador.', '#888');
+    }
+
+    scanAndMark();
+    autoRunning = false;
+    setAutoButton(false);
+    updateStatus();
+  }
+
+  autoBtnEl.onclick = function () {
+    if (autoRunning) {
+      autoAbort = true;
+    } else {
+      autoRun();
+    }
+  };
+})();
+</code></pre>
+  </details>
+
+</div>
+</body>
+</html>
